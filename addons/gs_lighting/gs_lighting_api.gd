@@ -25,5 +25,7 @@ extends RefCounted
 # 8: GSLightProfile.for_platform(): low() on a phone, web() in a desktop browser, high() otherwise.
 # 9: GSLampFlicker.scale(lamp_seed, time, amount, allow_flashes): a failing lamp's brightness as a pure
 #    function of time.
-const LEVEL := 9
+# 10: GSLightProfile.sun_shadow_distance (applied by GSLightRig.apply), default_sun_shadow_distance and
+#    bind_cvars(add, flags, cvar_name, value): how far the sun draws shadows, per map, behind a cvar.
+const LEVEL := 10
 const OLDEST := 1

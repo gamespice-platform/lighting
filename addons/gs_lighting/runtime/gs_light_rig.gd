@@ -30,6 +30,8 @@ static func apply(
 	var light := DirectionalLight3D.new()
 	light.name = "Sun"
 	light.shadow_enabled = profile.sun_shadows
+	if profile.sun_shadow_distance > 0.0:
+		light.directional_shadow_max_distance = profile.sun_shadow_distance
 
 	if doc.has_sun:
 		light.rotation = sun_rotation(doc.sun_pitch, doc.sun_yaw)

@@ -37,6 +37,22 @@ extends Resource
 ## Shadows cost a depth pass per light and are the first thing a weak machine should lose.
 @export var sun_shadows: bool = true
 
+## How far from the camera the sun draws shadows, in metres. 0 keeps the renderer's own (100 m).
+##
+## Shorter spreads the same shadow map over less ground: sharper shadows near the player and none
+## past the distance. A world of small rooms wants less than an open one, so this is per map: a new
+## profile starts at [member default_sun_shadow_distance] and a map that knows better sets its
+## own (API 10). gs-game's `r_shadow_distance` still caps it on a weak machine.
+@export_range(0.0, 2000.0, 1.0) var sun_shadow_distance: float = 0.0
+
+## What [member sun_shadow_distance] starts at on every new profile. 0 keeps the renderer's.
+## [method bind_cvars] wires a cvar to it (API 10).
+static var default_sun_shadow_distance: float = 0.0
+
+
+func _init() -> void:
+	sun_shadow_distance = default_sun_shadow_distance
+
 ## What a brightness of this much means an energy of 1.0.
 ## See [member GSLightDocument.sun_brightness] for why this is a division.
 @export_range(1.0, 2000.0, 1.0) var brightness_reference: float = 200.0
@@ -65,6 +81,38 @@ extends Resource
 ## Screen-space ambient occlusion, where the renderer has it (Forward+). Compatibility does
 ## not, and on it this asks for nothing; [member fill_energy] is what reads there.
 @export var ambient_occlusion: bool = false
+
+
+## Registers [param cvar_name] through [param add] (a game's `add_cvar`, or anything shaped like it)
+## at [param value] metres and keeps [member default_sun_shadow_distance] on it, so a server operator
+## or a map config can change how far the sun draws shadows without a build. Returns the cvars made.
+static func bind_cvars(
+	add: Callable,
+	flags: int = 0,
+	cvar_name: String = "sun_shadow_distance",
+	value: float = 0.0
+) -> Array[Object]:
+	default_sun_shadow_distance = maxf(value, 0.0)
+	var out: Array[Object] = []
+	var cv: Variant = add.call(cvar_name, str(value),
+		"How far the sun draws shadows, in metres, where a map does not name its own; 0 keeps the renderer's.",
+		flags)
+	if not (cv is Object) or cv == null:
+		return out
+	var obj := cv as Object
+	if obj.has_method(&"with_range"):
+		obj.call(&"with_range", 0.0, 2000.0)
+	# An archived value is already in the cvar when it comes back.
+	if obj.has_method(&"get_float"):
+		default_sun_shadow_distance = maxf(float(obj.call(&"get_float")), 0.0)
+	if obj.has_signal(&"changed"):
+		obj.connect(&"changed", _on_distance_cvar)
+	out.append(obj)
+	return out
+
+
+static func _on_distance_cvar(_old_value: Variant, new_value: Variant) -> void:
+	default_sun_shadow_distance = maxf(float(str(new_value)), 0.0)
 
 
 ## Whether this process draws with the Compatibility renderer: the client shell's, on every

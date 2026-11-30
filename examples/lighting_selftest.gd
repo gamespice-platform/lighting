@@ -10,9 +10,9 @@ extends Node3D
 ## that had already announced itself. A suite reporting "0 failed" with checks missing is a
 ## failure this family has shipped more than once.
 
-const EXPECTED_SECTIONS := 12
+const EXPECTED_SECTIONS := 13
 ## Includes the count check itself, so it equals the final "passed" figure.
-const EXPECTED_CHECKS := 137
+const EXPECTED_CHECKS := 143
 
 var _passed := 0
 var _failed := 0
@@ -30,6 +30,7 @@ func _ready() -> void:
 	_rig()
 	_sky_top()
 	_painted()
+	_shadow_distance()
 	_zone()
 	_contact_shade()
 	_bake()
@@ -438,6 +439,56 @@ func _painted() -> void:
 	_check(is_finite(up_travel.x) and up_travel.y < 0.0,
 		"under an overhead sun the fill comes from a fixed side, not from NaN")
 	overhead.free()
+	_done()
+
+
+## A stand-in for a game's cvar: what bind_cvars needs of one and nothing more.
+class FakeCvar extends RefCounted:
+	signal changed(old_value: String, new_value: String)
+	var value := ""
+	func get_float() -> float:
+		return float(value)
+
+
+## How far the sun draws shadows: absent keeps the renderer's, a profile names its own, and a cvar
+## sets what every new profile starts at.
+func _shadow_distance() -> void:
+	_section("sun shadow distance: per map, behind a cvar")
+	var saved := GSLightProfile.default_sun_shadow_distance
+	var doc := GSLightDocument.from_dictionary({"sun": {"pitch": 50.0, "yaw": 20.0, "brightness": 200.0}})
+	var root := Node3D.new()
+	var stock := DirectionalLight3D.new()
+	var sun := GSLightRig.apply(root, doc, GSLightProfile.high())
+	_check(sun != null and is_equal_approx(sun.directional_shadow_max_distance, stock.directional_shadow_max_distance),
+		"a profile that names no distance leaves the renderer's")
+	stock.free()
+	var near := GSLightProfile.painted()
+	near.sun_shadow_distance = 35.0
+	var root2 := Node3D.new()
+	var near_sun := GSLightRig.apply(root2, doc, near)
+	_check(near_sun != null and is_equal_approx(near_sun.directional_shadow_max_distance, 35.0),
+		"a profile's own distance is the sun's")
+	var made: Array = []
+	var fake := FakeCvar.new()
+	fake.value = "60"
+	var add := func(cvar_name: String, value: String, _description: String, _flags: int) -> Object:
+		made.append([cvar_name, value])
+		return fake
+	var cvars: Array[Object] = GSLightProfile.bind_cvars(add, 0, "xx_sun_shadow_distance", 60.0)
+	_check(cvars.size() == 1 and made.size() == 1 and String(made[0][0]) == "xx_sun_shadow_distance",
+		"bind_cvars registers the game's cvar by the name it gives")
+	_check(is_equal_approx(GSLightProfile.painted().sun_shadow_distance, 60.0),
+		"and a new profile starts at the cvar's value")
+	fake.value = "45"
+	fake.changed.emit("60", "45")
+	_check(is_equal_approx(GSLightProfile.web().sun_shadow_distance, 45.0),
+		"a changed cvar changes what the next profile starts at")
+	fake.changed.emit("45", "-5")
+	_check(is_equal_approx(GSLightProfile.high().sun_shadow_distance, 0.0),
+		"and a negative value is the renderer's, never a negative distance")
+	GSLightProfile.default_sun_shadow_distance = saved
+	root.free()
+	root2.free()
 	_done()
 
 
