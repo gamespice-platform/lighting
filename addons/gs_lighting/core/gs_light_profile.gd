@@ -45,6 +45,12 @@ extends Resource
 ## own (API 10). gs-game's `r_shadow_distance` still caps it on a weak machine.
 @export_range(0.0, 2000.0, 1.0) var sun_shadow_distance: float = 0.0
 
+## How soft the sun's shadow edges are: the light's [code]shadow_blur[/code], applied by
+## [method GSLightRig.apply]. 1.0 is Godot's own, so a profile that never sets it draws what it
+## always did. A world of hard-edged boxes reads better a little softer (GameSpice Map's box world
+## uses 1.5); a game changes it on the profile it hands the rig (API 11).
+@export_range(0.0, 8.0, 0.01) var sun_shadow_blur: float = 1.0
+
 ## What [member sun_shadow_distance] starts at on every new profile. 0 keeps the renderer's.
 ## [method bind_cvars] wires a cvar to it (API 10).
 static var default_sun_shadow_distance: float = 0.0

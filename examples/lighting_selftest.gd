@@ -12,7 +12,7 @@ extends Node3D
 
 const EXPECTED_SECTIONS := 13
 ## Includes the count check itself, so it equals the final "passed" figure.
-const EXPECTED_CHECKS := 143
+const EXPECTED_CHECKS := 145
 
 var _passed := 0
 var _failed := 0
@@ -461,13 +461,17 @@ func _shadow_distance() -> void:
 	var sun := GSLightRig.apply(root, doc, GSLightProfile.high())
 	_check(sun != null and is_equal_approx(sun.directional_shadow_max_distance, stock.directional_shadow_max_distance),
 		"a profile that names no distance leaves the renderer's")
+	_check(sun != null and is_equal_approx(sun.shadow_blur, stock.shadow_blur),
+		"a profile that names no blur leaves Godot's own")
 	stock.free()
 	var near := GSLightProfile.painted()
+	near.sun_shadow_blur = 1.5
 	near.sun_shadow_distance = 35.0
 	var root2 := Node3D.new()
 	var near_sun := GSLightRig.apply(root2, doc, near)
 	_check(near_sun != null and is_equal_approx(near_sun.directional_shadow_max_distance, 35.0),
 		"a profile's own distance is the sun's")
+	_check(near_sun != null and is_equal_approx(near_sun.shadow_blur, 1.5), "a profile's own blur is the sun's (API 11)")
 	var made: Array = []
 	var fake := FakeCvar.new()
 	fake.value = "60"

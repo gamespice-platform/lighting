@@ -27,5 +27,7 @@ extends RefCounted
 #    function of time.
 # 10: GSLightProfile.sun_shadow_distance (applied by GSLightRig.apply), default_sun_shadow_distance and
 #    bind_cvars(add, flags, cvar_name, value): how far the sun draws shadows, per map, behind a cvar.
-const LEVEL := 10
+# 11: GSLightProfile.sun_shadow_blur (applied by GSLightRig.apply; 1.0, Godot's own, by default):
+#    how soft the sun's shadow edges are, set per game on the profile it hands the rig.
+const LEVEL := 11
 const OLDEST := 1

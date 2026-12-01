@@ -11,7 +11,7 @@ Read the family [CLAUDE.md](../../CLAUDE.md) first.
 | Path | What |
 | --- | --- |
 | `core/gs_light_document.gd` | `GSLightDocument`: what the world is; `from_dictionary`, `to_dictionary`, `has_sun`, `has_ambient`, `sky_name`, `sky_top`/`has_sky_top`, `baked_light_count` |
-| `core/gs_light_profile.gd` | `GSLightProfile`: what this machine draws (tonemap, exposure, grade, fill, glow, fog, sky, shadows, occlusion); `high()`, `low()`, `web()`, `for_platform()` (low on a phone, web in a browser, else high) for baked worlds, `painted()` for hand-built ones; `is_compatibility()`; `sun_shadow_distance` with `default_sun_shadow_distance` and `bind_cvars` (API 10) |
+| `core/gs_light_profile.gd` | `GSLightProfile`: what this machine draws (tonemap, exposure, grade, fill, glow, fog, sky, shadows, occlusion); `high()`, `low()`, `web()`, `for_platform()` (low on a phone, web in a browser, else high) for baked worlds, `painted()` for hand-built ones; `is_compatibility()`; `sun_shadow_distance` with `default_sun_shadow_distance` and `bind_cvars` (API 10); `sun_shadow_blur` (API 11, 1.0 by default) |
 | `runtime/gs_light_rig.gd` | `GSLightRig`: `apply`, `environment`, `apply_fog` (the fog half, onto an existing Environment, for weather; API 6), `fill`, the procedural sky, `METRES_PER_UNIT` and `metres()` |
 | `runtime/gs_contact_shade.gd` | `GSContactShade`: fake ambient occlusion for a world of boxes; `box`, `node`, `mesh`, `material`, `build` |
 | `runtime/gs_lamp_flicker.gd` | `GSLampFlicker`: `scale(seed, time, amount, allow_flashes)`, a failing lamp's brightness as a pure function of time (API 9) |

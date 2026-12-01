@@ -30,6 +30,7 @@ static func apply(
 	var light := DirectionalLight3D.new()
 	light.name = "Sun"
 	light.shadow_enabled = profile.sun_shadows
+	light.shadow_blur = profile.sun_shadow_blur
 	if profile.sun_shadow_distance > 0.0:
 		light.directional_shadow_max_distance = profile.sun_shadow_distance
 
